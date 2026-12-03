@@ -34,8 +34,8 @@ public class TransaccionServicio {
 
     // DEPÓSITO
     public Movimiento realizarDeposito(String numeroCuentaDestino, BigDecimal monto, String descripcion)
-            throws BancoException, SQLException {
-
+            throws BancoException {
+        try {
         validarMonto(monto);
         BigDecimal montoNormalizado = monto.setScale(2, RoundingMode.HALF_UP);
 
@@ -56,107 +56,132 @@ public class TransaccionServicio {
         }
 
         Connection con = null;
-        try {
-            con = ConexionBD.getConexion();
-            con.setAutoCommit(false);
+            try {
+                con = ConexionBD.getConexion();
+                con.setAutoCommit(false);
 
-            BigDecimal nuevoSaldo = cuentaDestino.getSaldo().add(montoNormalizado);
-            cuentaDAO.actualizarSaldo(con, cuentaDestino.getIdCuenta(), nuevoSaldo);
+                BigDecimal nuevoSaldo = cuentaDestino.getSaldo().add(montoNormalizado);
+                cuentaDAO.actualizarSaldo(con, cuentaDestino.getIdCuenta(), nuevoSaldo);
 
-            Movimiento mov = new Movimiento();
-            mov.setTipoMovimiento(TipoMovimiento.DEPOSITO);
-            mov.setMonto(montoNormalizado);
-            mov.setFechaHora(LocalDateTime.now());
-            mov.setDescripcion((descripcion == null || descripcion.trim().isEmpty()) ? "Depósito en ventanilla" : descripcion.trim());
-            mov.setIdCuentaOrigen(null);
-            mov.setIdCuentaDestino(cuentaDestino.getIdCuenta());
-            mov.setNumeroCuentaDestino(cuentaDestino.getNumeroCuenta());
+                Movimiento mov = new Movimiento();
+                mov.setTipoMovimiento(TipoMovimiento.DEPOSITO);
+                mov.setMonto(montoNormalizado);
+                mov.setFechaHora(LocalDateTime.now());
+                mov.setDescripcion((descripcion == null || descripcion.trim().isEmpty()) ? "Depósito en ventanilla" : descripcion.trim());
+                mov.setIdCuentaOrigen(null);
+                mov.setIdCuentaDestino(cuentaDestino.getIdCuenta());
+                mov.setNumeroCuentaDestino(cuentaDestino.getNumeroCuenta());
 
-            movimientoDAO.insertar(con, mov);
-            con.commit();
+                movimientoDAO.insertar(con, mov);
+                con.commit();
 
-            logger.info("DEPÓSITO exitoso | ID Mov: {} | Cuenta: {} | Monto: ${} | Nuevo Saldo: ${}",
-                    mov.getIdMovimiento(), cuentaDestino.getNumeroCuenta(), montoNormalizado, nuevoSaldo);
-            return mov;
+                logger.info("DEPÓSITO exitoso | ID Mov: {} | Cuenta: {} | Monto: ${} | Nuevo Saldo: ${}",
+                        mov.getIdMovimiento(), cuentaDestino.getNumeroCuenta(), montoNormalizado, nuevoSaldo);
+                return mov;
+
+            } catch (SQLException ex) {
+                if (con != null) {
+                    try {
+                        con.rollback();
+                    } catch (SQLException rEx) {
+                        logger.error("Fallo al hacer rollback durante depósito: {}", rEx.getMessage(), rEx);
+                    }
+                }
+                throw ex; 
+            } finally {
+                if (con != null) {
+                    try {
+                        con.setAutoCommit(true);
+                        con.close();
+                    } catch (SQLException cEx) {
+                        logger.warn("No se pudo cerrar la conexión correctamente: {}", cEx.getMessage());
+                    }
+                }
+            }
 
         } catch (SQLException ex) {
-            if (con != null) {
-                con.rollback();
-            }
-            logger.error("Error SQL durante depósito en cuenta {}: {}", numeroCuentaDestino, ex.getMessage(), ex);
-            throw ex;
-        } finally {
-            if (con != null) {
-                con.setAutoCommit(true);
-                con.close();
-            }
+            logger.error("Error SQL o de conexión con la BD durante depósito en cuenta {}: {}", numeroCuentaDestino, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con el servidor de base de datos. Intente más tarde.");
         }
     }
 
     // RETIRO
     public Movimiento realizarRetiro(String numeroCuentaOrigen, BigDecimal monto, String descripcion)
-            throws BancoException, SQLException {
-
-        validarMonto(monto);
-        BigDecimal montoNormalizado = monto.setScale(2, RoundingMode.HALF_UP);
-
-        if (numeroCuentaOrigen == null || numeroCuentaOrigen.trim().isEmpty()) {
-            logger.warn("Retiro rechazado: número de cuenta origen vacío.");
-            throw new CuentaNoEncontradaException("Debe ingresar el número de cuenta origen.");
-        }
-
-        Cuenta cuentaOrigen = cuentaDAO.buscarPorNumero(numeroCuentaOrigen.trim());
-        if (cuentaOrigen == null) {
-            logger.warn("Retiro rechazado: la cuenta origen {} no existe.", numeroCuentaOrigen);
-            throw new CuentaNoEncontradaException("La cuenta origen " + numeroCuentaOrigen + " no existe.");
-        }
-
-        if (cuentaOrigen.getEstado() != EstadoCuenta.ACTIVA) {
-            logger.warn("Retiro rechazado: la cuenta {} está en estado {}.", numeroCuentaOrigen, cuentaOrigen.getEstado());
-            throw new CuentaInactivaException("La cuenta origen no está activa (Estado actual: " + cuentaOrigen.getEstado() + ").");
-        }
-
-        if (cuentaOrigen.getSaldo().compareTo(montoNormalizado) < 0) {
-            logger.warn("Retiro rechazado por saldo insuficiente | Cuenta: {} | Saldo: ${} | Intentado: ${}",
-                    numeroCuentaOrigen, cuentaOrigen.getSaldo(), montoNormalizado);
-            throw new SaldoInsuficienteException("Saldo insuficiente. Saldo disponible: $" + cuentaOrigen.getSaldo());
-        }
-
-        Connection con = null;
+            throws BancoException {
+        
         try {
-            con = ConexionBD.getConexion();
-            con.setAutoCommit(false);
+            validarMonto(monto);
+            BigDecimal montoNormalizado = monto.setScale(2, RoundingMode.HALF_UP);
 
-            BigDecimal nuevoSaldo = cuentaOrigen.getSaldo().subtract(montoNormalizado);
-            cuentaDAO.actualizarSaldo(con, cuentaOrigen.getIdCuenta(), nuevoSaldo);
+            if (numeroCuentaOrigen == null || numeroCuentaOrigen.trim().isEmpty()) {
+                logger.warn("Retiro rechazado: número de cuenta origen vacío.");
+                throw new CuentaNoEncontradaException("Debe ingresar el número de cuenta origen.");
+            }
 
-            Movimiento mov = new Movimiento();
-            mov.setTipoMovimiento(TipoMovimiento.RETIRO);
-            mov.setMonto(montoNormalizado);
-            mov.setFechaHora(LocalDateTime.now());
-            mov.setDescripcion((descripcion == null || descripcion.trim().isEmpty()) ? "Retiro en ventanilla" : descripcion.trim());
-            mov.setIdCuentaOrigen(cuentaOrigen.getIdCuenta());
-            mov.setIdCuentaDestino(null);
-            mov.setNumeroCuentaOrigen(cuentaOrigen.getNumeroCuenta());
+            Cuenta cuentaOrigen = cuentaDAO.buscarPorNumero(numeroCuentaOrigen.trim());
+            if (cuentaOrigen == null) {
+                logger.warn("Retiro rechazado: la cuenta origen {} no existe.", numeroCuentaOrigen);
+                throw new CuentaNoEncontradaException("La cuenta origen " + numeroCuentaOrigen + " no existe.");
+            }
 
-            movimientoDAO.insertar(con, mov);
-            con.commit();
+            if (cuentaOrigen.getEstado() != EstadoCuenta.ACTIVA) {
+                logger.warn("Retiro rechazado: la cuenta {} está en estado {}.", numeroCuentaOrigen, cuentaOrigen.getEstado());
+                throw new CuentaInactivaException("La cuenta origen no está activa (Estado actual: " + cuentaOrigen.getEstado() + ").");
+            }
 
-            logger.info("RETIRO exitoso | ID Mov: {} | Cuenta: {} | Monto: ${} | Nuevo Saldo: ${}",
-                    mov.getIdMovimiento(), cuentaOrigen.getNumeroCuenta(), montoNormalizado, nuevoSaldo);
-            return mov;
+            if (cuentaOrigen.getSaldo().compareTo(montoNormalizado) < 0) {
+                logger.warn("Retiro rechazado por saldo insuficiente | Cuenta: {} | Saldo: ${} | Intentado: ${}",
+                        numeroCuentaOrigen, cuentaOrigen.getSaldo(), montoNormalizado);
+                throw new SaldoInsuficienteException("Saldo insuficiente. Saldo disponible: $" + cuentaOrigen.getSaldo());
+            }
+
+            Connection con = null;
+            try {
+                con = ConexionBD.getConexion();
+                con.setAutoCommit(false);
+
+                BigDecimal nuevoSaldo = cuentaOrigen.getSaldo().subtract(montoNormalizado);
+                cuentaDAO.actualizarSaldo(con, cuentaOrigen.getIdCuenta(), nuevoSaldo);
+
+                Movimiento mov = new Movimiento();
+                mov.setTipoMovimiento(TipoMovimiento.RETIRO);
+                mov.setMonto(montoNormalizado);
+                mov.setFechaHora(LocalDateTime.now());
+                mov.setDescripcion((descripcion == null || descripcion.trim().isEmpty()) ? "Retiro en ventanilla" : descripcion.trim());
+                mov.setIdCuentaOrigen(cuentaOrigen.getIdCuenta());
+                mov.setIdCuentaDestino(null);
+                mov.setNumeroCuentaOrigen(cuentaOrigen.getNumeroCuenta());
+
+                movimientoDAO.insertar(con, mov);
+                con.commit();
+
+                logger.info("RETIRO exitoso | ID Mov: {} | Cuenta: {} | Monto: ${} | Nuevo Saldo: ${}",
+                        mov.getIdMovimiento(), cuentaOrigen.getNumeroCuenta(), montoNormalizado, nuevoSaldo);
+                return mov;
+
+            } catch (SQLException ex) {
+                if (con != null) {
+                    try {
+                        con.rollback();
+                    } catch (SQLException rEx) {
+                        logger.error("Fallo al hacer rollback durante retiro: {}", rEx.getMessage(), rEx);
+                    }
+                }
+                throw ex; // Se envía al catch externo para registrar el error y lanzar BancoException
+            } finally {
+                if (con != null) {
+                    try {
+                        con.setAutoCommit(true);
+                        con.close();
+                    } catch (SQLException cEx) {
+                        logger.warn("No se pudo cerrar la conexión correctamente: {}", cEx.getMessage());
+                    }
+                }
+            }
 
         } catch (SQLException ex) {
-            if (con != null) {
-                con.rollback();
-            }
-            logger.error("Error SQL durante retiro en cuenta {}: {}", numeroCuentaOrigen, ex.getMessage(), ex);
-            throw ex;
-        } finally {
-            if (con != null) {
-                con.setAutoCommit(true);
-                con.close();
-            }
+            logger.error("Error SQL o de conexión con la BD durante retiro en cuenta {}: {}", numeroCuentaOrigen, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con el servidor de base de datos. Intente más tarde.");
         }
     }
 
@@ -164,87 +189,101 @@ public class TransaccionServicio {
     public Movimiento realizarTransferencia(String numeroCuentaOrigen, String numeroCuentaDestino, BigDecimal monto, String descripcion)
             throws BancoException, SQLException {
 
-        validarMonto(monto);
-        BigDecimal montoNormalizado = monto.setScale(2, RoundingMode.HALF_UP);
-
-        if (numeroCuentaOrigen == null || numeroCuentaOrigen.trim().isEmpty()
-                || numeroCuentaDestino == null || numeroCuentaDestino.trim().isEmpty()) {
-            logger.warn("Transferencia rechazada: cuenta origen o destino vacía.");
-            throw new CuentaNoEncontradaException("Debe ingresar tanto la cuenta origen como la cuenta destino.");
-        }
-
-        if (numeroCuentaOrigen.trim().equals(numeroCuentaDestino.trim())) {
-            logger.warn("Transferencia rechazada: cuenta origen y destino iguales ({}).", numeroCuentaOrigen);
-            throw new BancoException("La cuenta origen y la cuenta destino no pueden ser la misma.");
-        }
-
-        Cuenta cuentaOrigen = cuentaDAO.buscarPorNumero(numeroCuentaOrigen.trim());
-        if (cuentaOrigen == null) {
-            logger.warn("Transferencia rechazada: cuenta origen {} no encontrada.", numeroCuentaOrigen);
-            throw new CuentaNoEncontradaException("La cuenta origen " + numeroCuentaOrigen + " no existe.");
-        }
-
-        Cuenta cuentaDestino = cuentaDAO.buscarPorNumero(numeroCuentaDestino.trim());
-        if (cuentaDestino == null) {
-            logger.warn("Transferencia rechazada: cuenta destino {} no encontrada.", numeroCuentaDestino);
-            throw new CuentaNoEncontradaException("La cuenta destino " + numeroCuentaDestino + " no existe.");
-        }
-
-        if (cuentaOrigen.getEstado() != EstadoCuenta.ACTIVA) {
-            logger.warn("Transferencia rechazada: cuenta origen {} en estado {}.", numeroCuentaOrigen, cuentaOrigen.getEstado());
-            throw new CuentaInactivaException("La cuenta origen no está activa (Estado: " + cuentaOrigen.getEstado() + ").");
-        }
-
-        if (cuentaDestino.getEstado() != EstadoCuenta.ACTIVA) {
-            logger.warn("Transferencia rechazada: cuenta destino {} en estado {}.", numeroCuentaDestino, cuentaDestino.getEstado());
-            throw new CuentaInactivaException("La cuenta destino no está activa (Estado: " + cuentaDestino.getEstado() + ").");
-        }
-
-        if (cuentaOrigen.getSaldo().compareTo(montoNormalizado) < 0) {
-            logger.warn("Transferencia rechazada por saldo insuficiente | Origen: {} | Saldo: ${} | Monto: ${}",
-                    numeroCuentaOrigen, cuentaOrigen.getSaldo(), montoNormalizado);
-            throw new SaldoInsuficienteException("Saldo insuficiente en cuenta origen. Disponible: $" + cuentaOrigen.getSaldo());
-        }
-
-        Connection con = null;
         try {
-            con = ConexionBD.getConexion();
-            con.setAutoCommit(false);
+            validarMonto(monto);
+            BigDecimal montoNormalizado = monto.setScale(2, RoundingMode.HALF_UP);
 
-            BigDecimal nuevoSaldoOrigen = cuentaOrigen.getSaldo().subtract(montoNormalizado);
-            BigDecimal nuevoSaldoDestino = cuentaDestino.getSaldo().add(montoNormalizado);
+            if (numeroCuentaOrigen == null || numeroCuentaOrigen.trim().isEmpty()
+                    || numeroCuentaDestino == null || numeroCuentaDestino.trim().isEmpty()) {
+                logger.warn("Transferencia rechazada: cuenta origen o destino vacía.");
+                throw new CuentaNoEncontradaException("Debe ingresar tanto la cuenta origen como la cuenta destino.");
+            }
 
-            cuentaDAO.actualizarSaldo(con, cuentaOrigen.getIdCuenta(), nuevoSaldoOrigen);
-            cuentaDAO.actualizarSaldo(con, cuentaDestino.getIdCuenta(), nuevoSaldoDestino);
+            if (numeroCuentaOrigen.trim().equals(numeroCuentaDestino.trim())) {
+                logger.warn("Transferencia rechazada: cuenta origen y destino iguales ({}).", numeroCuentaOrigen);
+                throw new BancoException("La cuenta origen y la cuenta destino no pueden ser la misma.");
+            }
 
-            Movimiento mov = new Movimiento();
-            mov.setTipoMovimiento(TipoMovimiento.TRANSFERENCIA);
-            mov.setMonto(montoNormalizado);
-            mov.setFechaHora(LocalDateTime.now());
-            mov.setDescripcion((descripcion == null || descripcion.trim().isEmpty()) ? "Transferencia entre cuentas" : descripcion.trim());
-            mov.setIdCuentaOrigen(cuentaOrigen.getIdCuenta());
-            mov.setIdCuentaDestino(cuentaDestino.getIdCuenta());
-            mov.setNumeroCuentaOrigen(cuentaOrigen.getNumeroCuenta());
-            mov.setNumeroCuentaDestino(cuentaDestino.getNumeroCuenta());
+            Cuenta cuentaOrigen = cuentaDAO.buscarPorNumero(numeroCuentaOrigen.trim());
+            if (cuentaOrigen == null) {
+                logger.warn("Transferencia rechazada: cuenta origen {} no encontrada.", numeroCuentaOrigen);
+                throw new CuentaNoEncontradaException("La cuenta origen " + numeroCuentaOrigen + " no existe.");
+            }
 
-            movimientoDAO.insertar(con, mov);
-            con.commit();
+            Cuenta cuentaDestino = cuentaDAO.buscarPorNumero(numeroCuentaDestino.trim());
+            if (cuentaDestino == null) {
+                logger.warn("Transferencia rechazada: cuenta destino {} no encontrada.", numeroCuentaDestino);
+                throw new CuentaNoEncontradaException("La cuenta destino " + numeroCuentaDestino + " no existe.");
+            }
 
-            logger.info("TRANSFERENCIA exitosa | ID Mov: {} | Origen: {} -> Destino: {} | Monto: ${}",
-                    mov.getIdMovimiento(), cuentaOrigen.getNumeroCuenta(), cuentaDestino.getNumeroCuenta(), montoNormalizado);
-            return mov;
+            if (cuentaOrigen.getEstado() != EstadoCuenta.ACTIVA) {
+                logger.warn("Transferencia rechazada: cuenta origen {} en estado {}.", numeroCuentaOrigen, cuentaOrigen.getEstado());
+                throw new CuentaInactivaException("La cuenta origen no está activa (Estado: " + cuentaOrigen.getEstado() + ").");
+            }
+
+            if (cuentaDestino.getEstado() != EstadoCuenta.ACTIVA) {
+                logger.warn("Transferencia rechazada: cuenta destino {} en estado {}.", numeroCuentaDestino, cuentaDestino.getEstado());
+                throw new CuentaInactivaException("La cuenta destino no está activa (Estado: " + cuentaDestino.getEstado() + ").");
+            }
+
+            if (cuentaOrigen.getSaldo().compareTo(montoNormalizado) < 0) {
+                logger.warn("Transferencia rechazada por saldo insuficiente | Origen: {} | Saldo: ${} | Monto: ${}",
+                        numeroCuentaOrigen, cuentaOrigen.getSaldo(), montoNormalizado);
+                throw new SaldoInsuficienteException("Saldo insuficiente en cuenta origen. Disponible: $" + cuentaOrigen.getSaldo());
+            }
+
+            Connection con = null;
+            try {
+                con = ConexionBD.getConexion();
+                con.setAutoCommit(false);
+
+                BigDecimal nuevoSaldoOrigen = cuentaOrigen.getSaldo().subtract(montoNormalizado);
+                BigDecimal nuevoSaldoDestino = cuentaDestino.getSaldo().add(montoNormalizado);
+
+                cuentaDAO.actualizarSaldo(con, cuentaOrigen.getIdCuenta(), nuevoSaldoOrigen);
+                cuentaDAO.actualizarSaldo(con, cuentaDestino.getIdCuenta(), nuevoSaldoDestino);
+
+                Movimiento mov = new Movimiento();
+                mov.setTipoMovimiento(TipoMovimiento.TRANSFERENCIA);
+                mov.setMonto(montoNormalizado);
+                mov.setFechaHora(LocalDateTime.now());
+                mov.setDescripcion((descripcion == null || descripcion.trim().isEmpty()) ? "Transferencia entre cuentas" : descripcion.trim());
+                mov.setIdCuentaOrigen(cuentaOrigen.getIdCuenta());
+                mov.setIdCuentaDestino(cuentaDestino.getIdCuenta());
+                mov.setNumeroCuentaOrigen(cuentaOrigen.getNumeroCuenta());
+                mov.setNumeroCuentaDestino(cuentaDestino.getNumeroCuenta());
+
+                movimientoDAO.insertar(con, mov);
+                con.commit();
+
+                logger.info("TRANSFERENCIA exitosa | ID Mov: {} | Origen: {} -> Destino: {} | Monto: ${}",
+                        mov.getIdMovimiento(), cuentaOrigen.getNumeroCuenta(), cuentaDestino.getNumeroCuenta(), montoNormalizado);
+                return mov;
+
+            } catch (SQLException ex) {
+                if (con != null) {
+                    try {
+                        con.rollback();
+                    } catch (SQLException rEx) {
+                        logger.error("Fallo al hacer rollback durante transferencia: {}", rEx.getMessage(), rEx);
+                    }
+                }
+                throw ex; // Se envía al catch externo para registrar el error y lanzar BancoException
+            } finally {
+                if (con != null) {
+                    try {
+                        con.setAutoCommit(true);
+                        con.close();
+                    } catch (SQLException cEx) {
+                        logger.warn("No se pudo cerrar la conexión correctamente: {}", cEx.getMessage());
+                    }
+                }
+            }
 
         } catch (SQLException ex) {
-            if (con != null) {
-                con.rollback();
-            }
-            logger.error("Error SQL durante transferencia {} -> {}: {}", numeroCuentaOrigen, numeroCuentaDestino, ex.getMessage(), ex);
-            throw ex;
-        } finally {
-            if (con != null) {
-                con.setAutoCommit(true);
-                con.close();
-            }
+            logger.error("Error SQL o de conexión con la BD durante transferencia {} -> {}: {}",
+                    numeroCuentaOrigen, numeroCuentaDestino, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con el servidor de base de datos. Intente más tarde.");
         }
     }
 
@@ -281,6 +320,11 @@ public class TransaccionServicio {
         if (monto == null || monto.compareTo(BigDecimal.ZERO) <= 0) {
             logger.warn("Operación rechazada: monto inválido ({}).", monto);
             throw new MontoInvalidoException("El monto de la operación debe ser mayor que cero ($0.00).");
+        }
+
+        if (monto.stripTrailingZeros().scale() > 2) {
+            logger.warn("Operación rechazada: el monto {} tiene más de 2 decimales.", monto);
+            throw new MontoInvalidoException("El monto debe contener máximo 2 decimales (ejemplo: 25.12).");
         }
     }
 }

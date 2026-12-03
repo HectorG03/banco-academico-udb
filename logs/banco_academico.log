@@ -119,3 +119,144 @@ java.sql.SQLException: Check constraint 'chk_monto_positivo' is violated.
 	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:101)
 	at java.desktop/java.awt.EventDispatchThread.run(EventDispatchThread.java:90)
 2026-11-20 22:20:47 [INFO] TransaccionServicio - DEPÓSITO exitoso | ID Mov: 9 | Cuenta: 463500967456 | Monto: $0.01 | Nuevo Saldo: $9800.01
+2026-11-21 07:48:19 [INFO] TransaccionServicio - DEPÓSITO exitoso | ID Mov: 10 | Cuenta: 100000000002 | Monto: $200.00 | Nuevo Saldo: $1100.00
+2026-11-21 07:48:49 [INFO] TransaccionServicio - RETIRO exitoso | ID Mov: 11 | Cuenta: 463500967456 | Monto: $300.00 | Nuevo Saldo: $9500.01
+2026-11-21 07:48:58 [INFO] ReporteServicio - Generando reporte: Cuentas Activas.
+2026-11-21 07:48:58 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 07:48:58 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 07:49:07 [INFO] ReporteServicio - Generando reporte: Cuentas Bloqueadas.
+2026-11-21 07:49:07 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 07:49:09 [INFO] ReporteServicio - Generando reporte: Clientes Registrados.
+2026-11-21 07:49:09 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 07:49:10 [INFO] ReporteServicio - Generando reporte: Historial General de Transacciones.
+2026-11-21 07:49:10 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 07:49:16 [INFO] ReporteServicio - Generando reporte: Historial General de Transacciones.
+2026-11-21 07:49:16 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 07:49:17 [INFO] ReporteServicio - Generando reporte: Cuentas Activas.
+2026-11-21 07:49:17 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 07:49:20 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:11:47 [INFO] TransaccionServicio - DEPÓSITO exitoso | ID Mov: 12 | Cuenta: 100000000002 | Monto: $25.00 | Nuevo Saldo: $1125.00
+2026-11-21 12:12:23 [WARN] TransaccionServicio - Operación rechazada: monto inválido (-25).
+2026-11-21 12:12:54 [INFO] TransaccionServicio - DEPÓSITO exitoso | ID Mov: 13 | Cuenta: 100000000002 | Monto: $25.12 | Nuevo Saldo: $1150.12
+2026-11-21 12:13:59 [INFO] CuentaServicio - Estado de cuenta 100000000001 actualizado a INACTIVA
+2026-11-21 12:14:19 [WARN] TransaccionServicio - Depósito rechazado: la cuenta 100000000001 está en estado INACTIVA.
+2026-11-21 12:14:50 [WARN] TransaccionServicio - Retiro rechazado: la cuenta 100000000001 está en estado INACTIVA.
+2026-11-21 12:15:07 [INFO] TransaccionServicio - RETIRO exitoso | ID Mov: 14 | Cuenta: 100000000002 | Monto: $25.12 | Nuevo Saldo: $1125.00
+2026-11-21 12:15:19 [WARN] TransaccionServicio - Operación rechazada: monto inválido (-25).
+2026-11-21 12:15:29 [INFO] TransaccionServicio - RETIRO exitoso | ID Mov: 15 | Cuenta: 100000000002 | Monto: $25.00 | Nuevo Saldo: $1100.00
+2026-11-21 12:16:09 [INFO] TransaccionServicio - TRANSFERENCIA exitosa | ID Mov: 16 | Origen: 100000000002 -> Destino: 100000000003 | Monto: $25.00
+2026-11-21 12:16:29 [WARN] TransaccionServicio - Operación rechazada: monto inválido (-25).
+2026-11-21 12:17:00 [WARN] TransaccionServicio - Transferencia rechazada por saldo insuficiente | Origen: 100000000002 | Saldo: $1075.00 | Monto: $1075.01
+2026-11-21 12:17:31 [WARN] TransaccionServicio - Transferencia rechazada: cuenta origen 100000000001 en estado INACTIVA.
+2026-11-21 12:17:49 [WARN] TransaccionServicio - Transferencia rechazada: cuenta destino 100000000001 en estado INACTIVA.
+2026-11-21 12:18:06 [WARN] TransaccionServicio - Transferencia rechazada: cuenta origen y destino iguales (100000000003).
+2026-11-21 12:20:23 [WARN] TransaccionServicio - Transferencia rechazada: cuenta destino 100000000001 en estado INACTIVA.
+2026-11-21 12:20:36 [INFO] TransaccionServicio - TRANSFERENCIA exitosa | ID Mov: 17 | Origen: 100000000003 -> Destino: 100000000002 | Monto: $25.00
+2026-11-21 12:22:44 [INFO] ReporteServicio - Generando reporte: Cuentas Activas.
+2026-11-21 12:22:44 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:22:44 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:23:00 [INFO] ReporteServicio - Generando reporte: Cuentas Bloqueadas.
+2026-11-21 12:23:00 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:23:03 [INFO] ReporteServicio - Generando reporte: Cuentas Bloqueadas.
+2026-11-21 12:23:03 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:23:12 [INFO] CuentaServicio - Estado de cuenta 100000000002 actualizado a BLOQUEADA
+2026-11-21 12:23:15 [INFO] ReporteServicio - Generando reporte: Cuentas Activas.
+2026-11-21 12:23:15 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:23:16 [INFO] ReporteServicio - Generando reporte: Cuentas Bloqueadas.
+2026-11-21 12:23:16 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:23:24 [INFO] ReporteServicio - Generando reporte: Clientes Registrados.
+2026-11-21 12:23:24 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:23:30 [INFO] ReporteServicio - Generando reporte: Historial General de Transacciones.
+2026-11-21 12:23:30 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-11-21 12:23:53 [INFO] ReporteServicio - Generando reporte: Transacciones de la cuenta 100000000003.
+2026-11-21 12:23:53 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-12-03 09:01:57 [INFO] CuentaServicio - Nueva cuenta creada | N°: 896631638950 | Tipo: PLAZO_FIJO | Saldo inicial: $500.00 | Cliente ID: 1
+2026-12-03 09:02:02 [WARN] CuentaServicio - Apertura de cuenta rechazada: El saldo de la cuenta no puede ser negativo.
+2026-12-03 09:02:57 [ERROR] TransaccionServicio - Error SQL o de conexión con la BD durante depósito en cuenta 100000000002: Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+com.mysql.cj.jdbc.exceptions.CommunicationsException: Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+	at com.mysql.cj.jdbc.exceptions.SQLError.createCommunicationsException(SQLError.java:165)
+	at com.mysql.cj.jdbc.exceptions.SQLExceptionsMapping.translateException(SQLExceptionsMapping.java:55)
+	at com.mysql.cj.jdbc.ConnectionImpl.createNewIO(ConnectionImpl.java:840)
+	at com.mysql.cj.jdbc.ConnectionImpl.<init>(ConnectionImpl.java:416)
+	at com.mysql.cj.jdbc.ConnectionImpl.getInstance(ConnectionImpl.java:237)
+	at com.mysql.cj.jdbc.NonRegisteringDriver.connect(NonRegisteringDriver.java:180)
+	at java.sql/java.sql.DriverManager.getConnection(DriverManager.java:613)
+	at java.sql/java.sql.DriverManager.getConnection(DriverManager.java:199)
+	at dao.ConexionBD.getConexion(ConexionBD.java:16)
+	at dao.CuentaDAO.buscarPorNumero(CuentaDAO.java:61)
+	at servicio.TransaccionServicio.realizarDeposito(TransaccionServicio.java:47)
+	at vista.FrmTransacciones.ejecutarTransaccion(FrmTransacciones.java:118)
+	at vista.FrmTransacciones.lambda$new$1(FrmTransacciones.java:39)
+	at java.desktop/javax.swing.AbstractButton.fireActionPerformed(AbstractButton.java:1972)
+	at java.desktop/javax.swing.AbstractButton$Handler.actionPerformed(AbstractButton.java:2314)
+	at java.desktop/javax.swing.DefaultButtonModel.fireActionPerformed(DefaultButtonModel.java:407)
+	at java.desktop/javax.swing.DefaultButtonModel.setPressed(DefaultButtonModel.java:262)
+	at java.desktop/javax.swing.plaf.basic.BasicButtonListener.mouseReleased(BasicButtonListener.java:279)
+	at java.desktop/java.awt.Component.processMouseEvent(Component.java:6576)
+	at java.desktop/javax.swing.JComponent.processMouseEvent(JComponent.java:3404)
+	at java.desktop/java.awt.Component.processEvent(Component.java:6341)
+	at java.desktop/java.awt.Container.processEvent(Container.java:2260)
+	at java.desktop/java.awt.Component.dispatchEventImpl(Component.java:4958)
+	at java.desktop/java.awt.Container.dispatchEventImpl(Container.java:2318)
+	at java.desktop/java.awt.Component.dispatchEvent(Component.java:4790)
+	at java.desktop/java.awt.LightweightDispatcher.retargetMouseEvent(Container.java:4916)
+	at java.desktop/java.awt.LightweightDispatcher.processMouseEvent(Container.java:4559)
+	at java.desktop/java.awt.LightweightDispatcher.dispatchEvent(Container.java:4500)
+	at java.desktop/java.awt.Container.dispatchEventImpl(Container.java:2304)
+	at java.desktop/java.awt.Window.dispatchEventImpl(Window.java:2671)
+	at java.desktop/java.awt.Component.dispatchEvent(Component.java:4790)
+	at java.desktop/java.awt.EventQueue.dispatchEventImpl(EventQueue.java:725)
+	at java.desktop/java.awt.EventQueue.dispatchEvent(EventQueue.java:702)
+	at java.desktop/java.awt.EventDispatchThread.pumpOneEventForFilters(EventDispatchThread.java:203)
+	at java.desktop/java.awt.EventDispatchThread.pumpEventsForFilter(EventDispatchThread.java:124)
+	at java.desktop/java.awt.EventDispatchThread.pumpEventsForHierarchy(EventDispatchThread.java:113)
+	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:109)
+	at java.desktop/java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:101)
+	at java.desktop/java.awt.EventDispatchThread.run(EventDispatchThread.java:90)
+Caused by: com.mysql.cj.exceptions.CJCommunicationsException: Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
+	at com.mysql.cj.exceptions.ExceptionFactory.createException(ExceptionFactory.java:52)
+	at com.mysql.cj.exceptions.ExceptionFactory.createException(ExceptionFactory.java:95)
+	at com.mysql.cj.exceptions.ExceptionFactory.createException(ExceptionFactory.java:140)
+	at com.mysql.cj.exceptions.ExceptionFactory.createCommunicationsException(ExceptionFactory.java:156)
+	at com.mysql.cj.protocol.a.NativeSocketConnection.connect(NativeSocketConnection.java:79)
+	at com.mysql.cj.NativeSession.connect(NativeSession.java:142)
+	at com.mysql.cj.jdbc.ConnectionImpl.connectOneTryOnly(ConnectionImpl.java:964)
+	at com.mysql.cj.jdbc.ConnectionImpl.createNewIO(ConnectionImpl.java:828)
+	... 36 more
+Caused by: java.net.ConnectException: Connection refused: connect
+	at java.base/sun.nio.ch.Net.connect0(Native Method)
+	at java.base/sun.nio.ch.Net.connect(Net.java:535)
+	at java.base/sun.nio.ch.Net.connect(Net.java:524)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:574)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:282)
+	at java.base/java.net.Socket.connect(Socket.java:665)
+	at com.mysql.cj.protocol.StandardSocketFactory.connect(StandardSocketFactory.java:144)
+	at com.mysql.cj.protocol.a.NativeSocketConnection.connect(NativeSocketConnection.java:53)
+	... 39 more
+2026-12-03 09:03:20 [WARN] TransaccionServicio - Depósito rechazado: la cuenta 100000000002 está en estado BLOQUEADA.
+2026-12-03 09:03:25 [WARN] TransaccionServicio - Depósito rechazado: la cuenta 100000000001 está en estado INACTIVA.
+2026-12-03 09:03:28 [INFO] TransaccionServicio - DEPÓSITO exitoso | ID Mov: 18 | Cuenta: 100000000003 | Monto: $100.32 | Nuevo Saldo: $450.32
+2026-12-03 09:46:15 [WARN] FrmTransacciones - Operación (DEPOSITO) rechazada en pantalla: formato de monto inválido '3.325'.
+2026-12-03 09:46:35 [WARN] FrmTransacciones - Operación (RETIRO) rechazada en pantalla: formato de monto inválido '3.325'.
+2026-12-03 09:46:41 [INFO] ReporteServicio - Generando reporte: Cuentas Activas.
+2026-12-03 09:46:41 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-12-03 09:46:41 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-12-03 09:46:43 [INFO] ReporteServicio - Generando reporte: Cuentas Bloqueadas.
+2026-12-03 09:46:43 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-12-03 09:46:45 [INFO] ReporteServicio - Generando reporte: Cuentas Activas.
+2026-12-03 09:46:45 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-12-03 09:46:46 [INFO] ReporteServicio - Generando reporte: Clientes Registrados.
+2026-12-03 09:46:46 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-12-03 09:46:47 [INFO] ReporteServicio - Generando reporte: Historial General de Transacciones.
+2026-12-03 09:46:47 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).
+2026-12-03 09:46:58 [INFO] ReporteServicio - Generando reporte: Transacciones de la cuenta 100000000003.
+2026-12-03 09:46:58 [INFO] ReporteServicio - Consultando totales generales (Depositado, Retirado, Transferido).

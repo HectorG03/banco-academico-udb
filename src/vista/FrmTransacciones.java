@@ -104,10 +104,18 @@ public class FrmTransacciones extends javax.swing.JFrame {
         String cuentaDestino = txtCuentaDestino.getText().trim();
         String descripcion = txtDescripcion.getText().trim();
 
+        String montoTexto = txtMonto.getText().trim();
+        if (!montoTexto.matches("^[0-9]+(\\.[0-9]{1,2})?$")) {
+            logger.warn("Operación ({}) rechazada en pantalla: formato de monto inválido '{}'.", tipo, montoTexto);
+            mostrarError("Monto inválido. Ingrese un valor positivo con un máximo de 2 decimales (ejemplo: 25.12).");
+            return;
+        }
+
         BigDecimal monto;
         try {
-            monto = new BigDecimal(txtMonto.getText().trim());
+            monto = new BigDecimal(montoTexto);
         } catch (NumberFormatException ex) {
+            logger.warn("Operación ({}) rechazada en pantalla: el texto '{}' no es un número válido.", tipo, montoTexto);     
             mostrarError("Ingrese un monto numérico válido (ejemplo: 150.00).");
             return;
         }
