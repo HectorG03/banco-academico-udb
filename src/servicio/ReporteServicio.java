@@ -29,45 +29,76 @@ public class ReporteServicio {
     }
 
     // Reporte 1: Cuentas activas
-    public List<Cuenta> obtenerCuentasActivas() throws SQLException {
-        logger.info("Generando reporte: Cuentas Activas.");
-        return cuentaDAO.listarPorEstado(EstadoCuenta.ACTIVA);
+    public List<Cuenta> obtenerCuentasActivas() throws BancoException {
+        try {
+            logger.info("Generando reporte: Cuentas Activas.");
+            return cuentaDAO.listarPorEstado(EstadoCuenta.ACTIVA);
+        } catch (SQLException ex) {
+            logger.error("Error SQL al generar reporte de Cuentas Activas: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al generar reporte de cuentas activas.");
+        }
     }
 
     // Reporte 2: Cuentas bloqueadas
-    public List<Cuenta> obtenerCuentasBloqueadas() throws SQLException {
-        logger.info("Generando reporte: Cuentas Bloqueadas.");
-        return cuentaDAO.listarPorEstado(EstadoCuenta.BLOQUEADA);
+    public List<Cuenta> obtenerCuentasBloqueadas() throws BancoException {
+        try {
+            logger.info("Generando reporte: Cuentas Bloqueadas.");
+            return cuentaDAO.listarPorEstado(EstadoCuenta.BLOQUEADA);
+        } catch (SQLException ex) {
+            logger.error("Error SQL al generar reporte de Cuentas Bloqueadas: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al generar reporte de cuentas bloqueadas.");
+        }
     }
 
     // Reporte 3: Clientes registrados
-    public List<Cliente> obtenerClientesRegistrados() throws SQLException {
-        logger.info("Generando reporte: Clientes Registrados.");
-        return clienteDAO.listar();
+    public List<Cliente> obtenerClientesRegistrados() throws BancoException {
+        try {
+            logger.info("Generando reporte: Clientes Registrados.");
+            return clienteDAO.listar();
+        } catch (SQLException ex) {
+            logger.error("Error SQL al generar reporte de Clientes Registrados: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al generar reporte de clientes.");
+        }
     }
 
     // Reporte 4: Historial de transacciones
-    public List<Movimiento> obtenerHistorialTransacciones() throws SQLException {
-        logger.info("Generando reporte: Historial General de Transacciones.");
-        return movimientoDAO.listarTodos();
+    public List<Movimiento> obtenerHistorialTransacciones() throws BancoException {
+        try {
+            logger.info("Generando reporte: Historial General de Transacciones.");
+            return movimientoDAO.listarTodos();
+        } catch (SQLException ex) {
+            logger.error("Error SQL al generar reporte de Historial General: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al consultar historial.");
+        }
     }
 
     // Reporte 5: Transacciones por cuenta
-    public List<Movimiento> obtenerTransaccionesPorCuenta(String numeroCuenta) throws BancoException, SQLException {
-        if (numeroCuenta == null || numeroCuenta.trim().isEmpty()) {
-            throw new BancoException("Ingrese un número de cuenta de 12 dígitos para generar el reporte.");
+    public List<Movimiento> obtenerTransaccionesPorCuenta(String numeroCuenta) throws BancoException {
+        try {
+            if (numeroCuenta == null || numeroCuenta.trim().isEmpty()) {
+                logger.warn("Reporte por cuenta rechazado: número de cuenta vacío.");
+                throw new BancoException("Ingrese un número de cuenta de 12 dígitos para generar el reporte.");
+            }
+            if (cuentaDAO.buscarPorNumero(numeroCuenta.trim()) == null) {
+                logger.warn("Reporte por cuenta fallido: cuenta {} no encontrada.", numeroCuenta);
+                throw new CuentaNoEncontradaException("La cuenta " + numeroCuenta + " no existe.");
+            }
+            logger.info("Generando reporte: Transacciones de la cuenta {}.", numeroCuenta);
+            return movimientoDAO.listarPorCuenta(numeroCuenta.trim());
+        } catch (SQLException ex) {
+            logger.error("Error SQL al generar reporte de cuenta {}: {}", numeroCuenta, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al consultar movimientos de la cuenta.");
         }
-        if (cuentaDAO.buscarPorNumero(numeroCuenta.trim()) == null) {
-            logger.warn("Reporte por cuenta fallido: cuenta {} no encontrada.", numeroCuenta);
-            throw new CuentaNoEncontradaException("La cuenta " + numeroCuenta + " no existe.");
-        }
-        logger.info("Generando reporte: Transacciones de la cuenta {}.", numeroCuenta);
-        return movimientoDAO.listarPorCuenta(numeroCuenta.trim());
     }
 
     // Reportes 6, 7 y 8: Total depositado [0], Total retirado [1], Total transferido [2]
-    public BigDecimal[] obtenerTotalesGenerales() throws SQLException {
-        logger.info("Consultando totales generales (Depositado, Retirado, Transferido).");
-        return movimientoDAO.obtenerResumenTotales();
+    public BigDecimal[] obtenerTotalesGenerales() throws BancoException {
+        try {
+            logger.info("Consultando totales generales (Depositado, Retirado, Transferido).");
+            return movimientoDAO.obtenerResumenTotales();
+        } catch (SQLException ex) {
+            logger.error("Error SQL al consultar totales generales: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al calcular totales generales.");
+        }
     }
 }

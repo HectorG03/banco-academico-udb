@@ -288,32 +288,50 @@ public class TransaccionServicio {
     }
 
     // consultar movimiento por id
-    public Movimiento consultarMovimiento(int idMovimiento) throws BancoException, SQLException {
-        if (idMovimiento <= 0) {
-            throw new BancoException("El ID de movimiento debe ser un número entero positivo.");
+    public Movimiento consultarMovimiento(int idMovimiento) throws BancoException {
+        try {
+            if (idMovimiento <= 0) {
+                logger.warn("Consulta de movimiento rechazada: ID inválido ({}).", idMovimiento);
+                throw new BancoException("El ID de movimiento debe ser un número entero positivo.");
+            }
+            Movimiento mov = movimientoDAO.buscarPorId(idMovimiento);
+            if (mov == null) {
+                logger.warn("Consulta de movimiento ID {} sin resultados.", idMovimiento);
+                throw new BancoException("No se encontró ningún movimiento con el ID " + idMovimiento + ".");
+            }
+            logger.info("Consulta puntual de movimiento ID {} realizada.", idMovimiento);
+            return mov;
+        } catch (SQLException ex) {
+            logger.error("Error SQL al consultar movimiento ID {}: {}", idMovimiento, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al consultar el movimiento.");
         }
-        Movimiento mov = movimientoDAO.buscarPorId(idMovimiento);
-        if (mov == null) {
-            logger.warn("Consulta de movimiento ID {} sin resultados.", idMovimiento);
-            throw new BancoException("No se encontró ningún movimiento con el ID " + idMovimiento + ".");
-        }
-        logger.info("Consulta puntual de movimiento ID {} realizada.", idMovimiento);
-        return mov;
     }
 
     // historial de movimientos
-    public List<Movimiento> listarHistorial() throws SQLException {
-        return movimientoDAO.listarTodos();
+    public List<Movimiento> listarHistorial() throws BancoException {
+        try {
+            return movimientoDAO.listarTodos();
+        } catch (SQLException ex) {
+            logger.error("Error SQL al listar historial de movimientos: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al cargar el historial.");
+        }
     }
 
-    public List<Movimiento> listarHistorialPorCuenta(String numeroCuenta) throws BancoException, SQLException {
-        if (numeroCuenta == null || numeroCuenta.trim().isEmpty()) {
-            throw new BancoException("Debe ingresar un número de cuenta para filtrar.");
+    public List<Movimiento> listarHistorialPorCuenta(String numeroCuenta) throws BancoException {
+        try {
+            if (numeroCuenta == null || numeroCuenta.trim().isEmpty()) {
+                logger.warn("Filtro de historial rechazado: número de cuenta vacío.");
+                throw new BancoException("Debe ingresar un número de cuenta para filtrar.");
+            }
+            if (cuentaDAO.buscarPorNumero(numeroCuenta.trim()) == null) {
+                logger.warn("Filtro de historial rechazado: cuenta {} no existe.", numeroCuenta);
+                throw new CuentaNoEncontradaException("La cuenta " + numeroCuenta + " no existe en el sistema.");
+            }
+            return movimientoDAO.listarPorCuenta(numeroCuenta.trim());
+        } catch (SQLException ex) {
+            logger.error("Error SQL al filtrar historial por cuenta {}: {}", numeroCuenta, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al filtrar movimientos.");
         }
-        if (cuentaDAO.buscarPorNumero(numeroCuenta.trim()) == null) {
-            throw new CuentaNoEncontradaException("La cuenta " + numeroCuenta + " no existe en el sistema.");
-        }
-        return movimientoDAO.listarPorCuenta(numeroCuenta.trim());
     }
 
     private void validarMonto(BigDecimal monto) throws MontoInvalidoException {

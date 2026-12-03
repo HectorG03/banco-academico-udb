@@ -55,20 +55,26 @@ public class CuentaServicio {
     }
     
     // genera un número de 12 dígitos que no exista en la base
-    public String generarNumeroCuenta() throws SQLException {
-        String numero;
-        do {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < 12; i++) {
-                sb.append(ThreadLocalRandom.current().nextInt(10));
-            }
-            numero = sb.toString();
-        } while (cuentaDAO.buscarPorNumero(numero) != null);
-        return numero;
+    public String generarNumeroCuenta() throws BancoException {
+        try {
+            String numero;
+            do {
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < 12; i++) {
+                    sb.append(ThreadLocalRandom.current().nextInt(10));
+                }
+                numero = sb.toString();
+            } while (cuentaDAO.buscarPorNumero(numero) != null);
+            return numero;
+        } catch (SQLException ex) {
+            logger.error("Error SQL al generar número de cuenta único: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al generar número de cuenta.");
+        }
     }
     
     // registrar nueva cuenta
-    public String registrar(Cuenta cuenta) throws SQLException {
+    public String registrar(Cuenta cuenta) throws BancoException {
+        try{
         String errorValidacion = validar(cuenta);
         if (errorValidacion != null) {
             logger.warn("Apertura de cuenta rechazada: {}", errorValidacion);
@@ -90,31 +96,52 @@ public class CuentaServicio {
         
         // verificar si # cuenta ya existe
         if (cuentaDAO.buscarPorNumero(cuenta.getNumeroCuenta()) != null) {
+            logger.warn("Apertura de cuenta rechazada: número {} duplicado.", cuenta.getNumeroCuenta());
             return "El número de cuenta ya se encuentra registrado en el sistema.";
         }
         
         cuentaDAO.insertar(cuenta);
-        logger.info("Nueva cuenta creada | N°: {} | Tipo: {} | Saldo inicial: ${} | Cliente ID: {}",
-                cuenta.getNumeroCuenta(), cuenta.getTipoCuenta(), cuenta.getSaldo(), cuenta.getCodigoCliente());
+        logger.info("Nueva cuenta creada | N°: {} | Tipo: {} | Saldo inicial: ${} | Cliente ID: {}",                
+        cuenta.getNumeroCuenta(), cuenta.getTipoCuenta(), cuenta.getSaldo(), cuenta.getCodigoCliente());
         return null;
+    }catch (SQLException ex) {
+            logger.error("Error SQL o de conexión al crear cuenta: {}", ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al registrar la cuenta.");
+        }
     }
     
-    public void cambiarEstadoCuenta(String numeroCuenta, EstadoCuenta nuevoEstado) throws BancoException, SQLException {
+    public void cambiarEstadoCuenta(String numeroCuenta, EstadoCuenta nuevoEstado) throws BancoException, BancoException {
+        try{
         Cuenta cuenta = cuentaDAO.buscarPorNumero(numeroCuenta);
         if (cuenta == null) {
+            logger.warn("Cambio de estado fallido: cuenta {} no encontrada.", numeroCuenta);
             throw new CuentaNoEncontradaException("No se encontró la cuenta " + numeroCuenta);
         }
         cuentaDAO.cambiarEstado(cuenta.getIdCuenta(), nuevoEstado);
         logger.info("Estado de cuenta {} actualizado a {}", numeroCuenta, nuevoEstado);
+    }catch (SQLException ex) {
+            logger.error("Error SQL o de conexión al cambiar estado de cuenta {}: {}", numeroCuenta, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al actualizar estado de cuenta.");
+        }
     }
     
     // listar cuentas de cliente especifico
-    public List<Cuenta> listarCuentasPorCliente(int codigoCliente) throws SQLException {
-        return cuentaDAO.listarPorCliente(codigoCliente);
+    public List<Cuenta> listarCuentasPorCliente(int codigoCliente) throws BancoException {
+        try {
+            return cuentaDAO.listarPorCliente(codigoCliente);
+        } catch (SQLException ex) {
+            logger.error("Error SQL al listar cuentas del cliente {}: {}", codigoCliente, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al consultar cuentas.");
+        }
     }
     
     // buscar cuenta por numero
-    public Cuenta buscarPorNumero(String numeroCuenta) throws SQLException {
-        return cuentaDAO.buscarPorNumero(numeroCuenta);
+    public Cuenta buscarPorNumero(String numeroCuenta) throws BancoException {
+        try {
+            return cuentaDAO.buscarPorNumero(numeroCuenta);
+        } catch (SQLException ex) {
+            logger.error("Error SQL al buscar cuenta {}: {}", numeroCuenta, ex.getMessage(), ex);
+            throw new BancoException("Error de conexión con la base de datos al buscar la cuenta.");
+        }
     }
 }

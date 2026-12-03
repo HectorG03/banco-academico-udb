@@ -164,10 +164,15 @@ public class FrmCuentas extends javax.swing.JPanel {
     
     private void crearCuenta() {
         try {
+            String saldoTexto = txtSaldoInicial.getText().trim();
+            if (!saldoTexto.matches("^[0-9]+(\\.[0-9]{1,2})?$")) {
+                mostrarError("Saldo inválido. Ingrese un número con máximo 2 decimales (ejemplo: 100.50).");
+                return;
+            }
+
             BigDecimal saldo;
             try {
-                saldo = new BigDecimal(txtSaldoInicial.getText().trim()).setScale(2, RoundingMode.HALF_UP);
-               
+                saldo = new BigDecimal(saldoTexto).setScale(2, RoundingMode.HALF_UP);
             } catch (NumberFormatException ex) {
                 mostrarError("Saldo inválido. Ingrese un número, por ejemplo 100.50");
                 return;
